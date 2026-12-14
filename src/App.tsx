@@ -1,11 +1,17 @@
-import React, { useState, useEffect, useMemo, useRef, createContext, useContext } from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  createContext,
+  useContext,
+} from "react";
 import {
   Mail,
   Phone,
   MapPin,
   Sun,
   Moon,
-  Printer,
   ExternalLink,
   Code2,
   Layers,
@@ -43,10 +49,36 @@ const PROFILE = {
 };
 
 const SKILLS: Record<string, string[]> = {
-  "Frontend Core": ["React 18/19", "Next.js (App Router)", "TypeScript", "JavaScript (ES6+)", "HTML5 / CSS3", "Tailwind CSS"],
-  "State & Data": ["Redux Toolkit", "React Query / TanStack", "Context API", "REST APIs", "GraphQL"],
-  "Workflow & Arch": ["BPMN 2.0 / Camunda", "Visual Canvas / SVG", "Code Splitting", "List Virtualization", "Micro-Frontends"],
-  "Backend & Tooling": ["Node.js", "Express", "PostgreSQL / MongoDB", "Git / GitHub", "Vite", "CI/CD & Vercel"],
+  "Frontend Core": [
+    "React 18/19",
+    "Next.js (App Router)",
+    "TypeScript",
+    "JavaScript (ES6+)",
+    "HTML5 / CSS3",
+    "Tailwind CSS",
+  ],
+  "State & Data": [
+    "Redux Toolkit",
+    "React Query / TanStack",
+    "Context API",
+    "REST APIs",
+    "GraphQL",
+  ],
+  "Workflow & Arch": [
+    "BPMN 2.0 / Camunda",
+    "Visual Canvas / SVG",
+    "Code Splitting",
+    "List Virtualization",
+    "Micro-Frontends",
+  ],
+  "Backend & Tooling": [
+    "Node.js",
+    "Express",
+    "PostgreSQL / MongoDB",
+    "Git / GitHub",
+    "Vite",
+    "CI/CD & Vercel",
+  ],
 };
 
 const EXPERIENCE: ExperienceItem[] = [
@@ -116,17 +148,58 @@ interface BpmnEdge {
   condition?: string;
 }
 
-const PALETTE_ITEMS: { type: BpmnNodeType; title: string; subtitle: string; badge: string }[] = [
-  { type: "startEvent", title: "Start Event", subtitle: "Campaign Trigger", badge: "Event" },
-  { type: "timerEvent", title: "Timer Catch Event", subtitle: "Wait / Delay (ISO)", badge: "Timer" },
-  { type: "serviceTask", title: "Service Task", subtitle: "External Worker Topic", badge: "Camunda" },
-  { type: "userTask", title: "User Task", subtitle: "Human Approval", badge: "Task" },
-  { type: "exclusiveGateway", title: "Exclusive Gateway", subtitle: "XOR Branch Rule", badge: "Gateway" },
-  { type: "endEvent", title: "End Event", subtitle: "Campaign Complete", badge: "Event" },
+const PALETTE_ITEMS: {
+  type: BpmnNodeType;
+  title: string;
+  subtitle: string;
+  badge: string;
+}[] = [
+  {
+    type: "startEvent",
+    title: "Start Event",
+    subtitle: "Campaign Trigger",
+    badge: "Event",
+  },
+  {
+    type: "timerEvent",
+    title: "Timer Catch Event",
+    subtitle: "Wait / Delay (ISO)",
+    badge: "Timer",
+  },
+  {
+    type: "serviceTask",
+    title: "Service Task",
+    subtitle: "External Worker Topic",
+    badge: "Camunda",
+  },
+  {
+    type: "userTask",
+    title: "User Task",
+    subtitle: "Human Approval",
+    badge: "Task",
+  },
+  {
+    type: "exclusiveGateway",
+    title: "Exclusive Gateway",
+    subtitle: "XOR Branch Rule",
+    badge: "Gateway",
+  },
+  {
+    type: "endEvent",
+    title: "End Event",
+    subtitle: "Campaign Complete",
+    badge: "Event",
+  },
 ];
 
 const INITIAL_CAMPAIGN_NODES: BpmnNode[] = [
-  { id: "Start_Campaign", type: "startEvent", label: "User Signup", x: 55, y: 120 },
+  {
+    id: "Start_Campaign",
+    type: "startEvent",
+    label: "User Signup",
+    x: 55,
+    y: 120,
+  },
   {
     id: "Task_WelcomeEmail",
     type: "serviceTask",
@@ -173,17 +246,30 @@ const INITIAL_CAMPAIGN_EDGES: BpmnEdge[] = [
   { id: "Flow_1", source: "Start_Campaign", target: "Task_WelcomeEmail" },
   { id: "Flow_2", source: "Task_WelcomeEmail", target: "Timer_Wait24h" },
   { id: "Flow_3", source: "Timer_Wait24h", target: "Gateway_Opened" },
-  { id: "Flow_4", source: "Gateway_Opened", target: "Task_PushOffer", condition: "${opened == true}" },
-  { id: "Flow_5", source: "Gateway_Opened", target: "Task_SalesFollowup", condition: "${opened == false}" },
+  {
+    id: "Flow_4",
+    source: "Gateway_Opened",
+    target: "Task_PushOffer",
+    condition: "${opened == true}",
+  },
+  {
+    id: "Flow_5",
+    source: "Gateway_Opened",
+    target: "Task_SalesFollowup",
+    condition: "${opened == false}",
+  },
   { id: "Flow_6", source: "Task_PushOffer", target: "End_Campaign" },
   { id: "Flow_7", source: "Task_SalesFollowup", target: "End_Campaign" },
 ];
 
 function BpmnCampaignModelerDemo() {
-  const [campaignName, setCampaignName] = useState<string>("onboarding_drip_campaign");
+  const [campaignName, setCampaignName] = useState<string>(
+    "onboarding_drip_campaign",
+  );
   const [nodes, setNodes] = useState<BpmnNode[]>(INITIAL_CAMPAIGN_NODES);
   const [edges, setEdges] = useState<BpmnEdge[]>(INITIAL_CAMPAIGN_EDGES);
-  const [selectedNodeId, setSelectedNodeId] = useState<string>("Task_WelcomeEmail");
+  const [selectedNodeId, setSelectedNodeId] =
+    useState<string>("Task_WelcomeEmail");
   const [connectFromId, setConnectFromId] = useState<string | null>(null);
   const [activeSimNodeId, setActiveSimNodeId] = useState<string | null>(null);
   const [simBranchYes, setSimBranchYes] = useState<boolean>(true);
@@ -193,15 +279,22 @@ function BpmnCampaignModelerDemo() {
   const [showXml, setShowXml] = useState<boolean>(false);
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
-  const draggingNodeRef = useRef<{ id: string; offsetX: number; offsetY: number } | null>(null);
+  const draggingNodeRef = useRef<{
+    id: string;
+    offsetX: number;
+    offsetY: number;
+  } | null>(null);
 
   const selectedNode = useMemo(
     () => nodes.find((n) => n.id === selectedNodeId) || null,
-    [nodes, selectedNodeId]
+    [nodes, selectedNodeId],
   );
 
   // Drop new element from Palette onto Canvas
-  const handlePaletteDragStart = (e: React.DragEvent<HTMLDivElement>, type: BpmnNodeType) => {
+  const handlePaletteDragStart = (
+    e: React.DragEvent<HTMLDivElement>,
+    type: BpmnNodeType,
+  ) => {
     e.dataTransfer.setData("application/bpmn-type", type);
     e.dataTransfer.effectAllowed = "copy";
   };
@@ -213,7 +306,9 @@ function BpmnCampaignModelerDemo() {
 
   const handleCanvasDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    const type = e.dataTransfer.getData("application/bpmn-type") as BpmnNodeType;
+    const type = e.dataTransfer.getData(
+      "application/bpmn-type",
+    ) as BpmnNodeType;
     if (!type || !canvasRef.current) return;
 
     const rect = canvasRef.current.getBoundingClientRect();
@@ -223,9 +318,21 @@ function BpmnCampaignModelerDemo() {
     const suffix = Math.floor(100 + Math.random() * 900);
     const defaults: Record<BpmnNodeType, Partial<BpmnNode>> = {
       startEvent: { id: `Start_${suffix}`, label: "Campaign Start" },
-      timerEvent: { id: `Timer_${suffix}`, label: "Wait 12h", timerDuration: "PT12H" },
-      serviceTask: { id: `Service_${suffix}`, label: "Send SMS / Email", camundaTopic: "campaign-dispatch" },
-      userTask: { id: `UserTask_${suffix}`, label: "Review Lead", camundaAssignee: "marketing-ops" },
+      timerEvent: {
+        id: `Timer_${suffix}`,
+        label: "Wait 12h",
+        timerDuration: "PT12H",
+      },
+      serviceTask: {
+        id: `Service_${suffix}`,
+        label: "Send SMS / Email",
+        camundaTopic: "campaign-dispatch",
+      },
+      userTask: {
+        id: `UserTask_${suffix}`,
+        label: "Review Lead",
+        camundaAssignee: "marketing-ops",
+      },
       exclusiveGateway: { id: `Gateway_${suffix}`, label: "Clicked?" },
       endEvent: { id: `End_${suffix}`, label: "End Flow" },
     };
@@ -243,25 +350,39 @@ function BpmnCampaignModelerDemo() {
 
     setNodes((prev) => [...prev, newNode]);
     setSelectedNodeId(newNode.id);
-    setSimLogs((prev) => [`Added ${newNode.type} (${newNode.id}) at (${newNode.x}, ${newNode.y})`, ...prev.slice(0, 5)]);
+    setSimLogs((prev) => [
+      `Added ${newNode.type} (${newNode.id}) at (${newNode.x}, ${newNode.y})`,
+      ...prev.slice(0, 5),
+    ]);
   };
 
   // Reposition existing nodes smoothly on canvas
-  const handleNodePointerDown = (e: React.PointerEvent<HTMLDivElement>, node: BpmnNode) => {
+  const handleNodePointerDown = (
+    e: React.PointerEvent<HTMLDivElement>,
+    node: BpmnNode,
+  ) => {
     e.stopPropagation();
     if (connectFromId) {
       if (connectFromId !== node.id) {
-        const exists = edges.some((ed) => ed.source === connectFromId && ed.target === node.id);
+        const exists = edges.some(
+          (ed) => ed.source === connectFromId && ed.target === node.id,
+        );
         if (!exists) {
           const sourceNode = nodes.find((n) => n.id === connectFromId);
           const newEdge: BpmnEdge = {
             id: `Flow_${Date.now().toString().slice(-4)}`,
             source: connectFromId,
             target: node.id,
-            condition: sourceNode?.type === "exclusiveGateway" ? "${engaged == true}" : undefined,
+            condition:
+              sourceNode?.type === "exclusiveGateway"
+                ? "${engaged == true}"
+                : undefined,
           };
           setEdges((prev) => [...prev, newEdge]);
-          setSimLogs((prev) => [`Connected ${connectFromId} → ${node.id}`, ...prev.slice(0, 5)]);
+          setSimLogs((prev) => [
+            `Connected ${connectFromId} → ${node.id}`,
+            ...prev.slice(0, 5),
+          ]);
         }
       }
       setConnectFromId(null);
@@ -283,10 +404,18 @@ function BpmnCampaignModelerDemo() {
     if (!draggingNodeRef.current || !canvasRef.current) return;
     const rect = canvasRef.current.getBoundingClientRect();
     const { id, offsetX, offsetY } = draggingNodeRef.current;
-    const nextX = Math.max(45, Math.min(rect.width - 65, Math.round(e.clientX - rect.left - offsetX)));
-    const nextY = Math.max(38, Math.min(rect.height - 42, Math.round(e.clientY - rect.top - offsetY)));
+    const nextX = Math.max(
+      45,
+      Math.min(rect.width - 65, Math.round(e.clientX - rect.left - offsetX)),
+    );
+    const nextY = Math.max(
+      38,
+      Math.min(rect.height - 42, Math.round(e.clientY - rect.top - offsetY)),
+    );
 
-    setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, x: nextX, y: nextY } : n)));
+    setNodes((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, x: nextX, y: nextY } : n)),
+    );
   };
 
   const handleCanvasPointerUp = () => {
@@ -295,16 +424,23 @@ function BpmnCampaignModelerDemo() {
 
   const updateSelectedNode = (patch: Partial<BpmnNode>) => {
     if (!selectedNode) return;
-    setNodes((prev) => prev.map((n) => (n.id === selectedNode.id ? { ...n, ...patch } : n)));
+    setNodes((prev) =>
+      prev.map((n) => (n.id === selectedNode.id ? { ...n, ...patch } : n)),
+    );
   };
 
   const deleteSelectedNode = () => {
     if (!selectedNode) return;
     const targetId = selectedNode.id;
     setNodes((prev) => prev.filter((n) => n.id !== targetId));
-    setEdges((prev) => prev.filter((ed) => ed.source !== targetId && ed.target !== targetId));
+    setEdges((prev) =>
+      prev.filter((ed) => ed.source !== targetId && ed.target !== targetId),
+    );
     setSelectedNodeId("");
-    setSimLogs((prev) => [`Removed element ${targetId} and attached sequence flows`, ...prev.slice(0, 5)]);
+    setSimLogs((prev) => [
+      `Removed element ${targetId} and attached sequence flows`,
+      ...prev.slice(0, 5),
+    ]);
   };
 
   const resetTemplate = () => {
@@ -338,7 +474,9 @@ function BpmnCampaignModelerDemo() {
       curr = nodes.find((n) => n.id === chosenEdge.target);
     }
 
-    setSimLogs([`Started Camunda instance for '${campaignName}' (Branch: ${simBranchYes ? "Path A / True" : "Path B / False"})`]);
+    setSimLogs([
+      `Started Camunda instance for '${campaignName}' (Branch: ${simBranchYes ? "Path A / True" : "Path B / False"})`,
+    ]);
     path.forEach((stepNode, idx) => {
       setTimeout(() => {
         setActiveSimNodeId(stepNode.id);
@@ -347,14 +485,17 @@ function BpmnCampaignModelerDemo() {
           stepNode.type === "serviceTask"
             ? `External worker locked topic '${stepNode.camundaTopic || "default"}'`
             : stepNode.type === "timerEvent"
-            ? `Timer scheduled (${stepNode.timerDuration || "PT1H"})`
-            : stepNode.type === "userTask"
-            ? `Assigned to '${stepNode.camundaAssignee || "lead"}'`
-            : stepNode.type === "exclusiveGateway"
-            ? `Evaluated XOR condition → ${simBranchYes ? "Branch 1" : "Branch 2"}`
-            : "Token passed";
+              ? `Timer scheduled (${stepNode.timerDuration || "PT1H"})`
+              : stepNode.type === "userTask"
+                ? `Assigned to '${stepNode.camundaAssignee || "lead"}'`
+                : stepNode.type === "exclusiveGateway"
+                  ? `Evaluated XOR condition → ${simBranchYes ? "Branch 1" : "Branch 2"}`
+                  : "Token passed";
 
-        setSimLogs((prev) => [`[${idx + 1}/${path.length}] ${stepNode.label}: ${detail}`, ...prev.slice(0, 5)]);
+        setSimLogs((prev) => [
+          `[${idx + 1}/${path.length}] ${stepNode.label}: ${detail}`,
+          ...prev.slice(0, 5),
+        ]);
         if (idx === path.length - 1) {
           setTimeout(() => setActiveSimNodeId(null), 900);
         }
@@ -366,8 +507,10 @@ function BpmnCampaignModelerDemo() {
   const bpmnXml = useMemo(() => {
     const nodeLines = nodes
       .map((n) => {
-        if (n.type === "startEvent") return `    <bpmn:startEvent id="${n.id}" name="${n.label}" />`;
-        if (n.type === "endEvent") return `    <bpmn:endEvent id="${n.id}" name="${n.label}" />`;
+        if (n.type === "startEvent")
+          return `    <bpmn:startEvent id="${n.id}" name="${n.label}" />`;
+        if (n.type === "endEvent")
+          return `    <bpmn:endEvent id="${n.id}" name="${n.label}" />`;
         if (n.type === "timerEvent") {
           return `    <bpmn:intermediateCatchEvent id="${n.id}" name="${n.label}">
       <bpmn:timerEventDefinition><bpmn:timeDuration>${n.timerDuration || "PT1H"}</bpmn:timeDuration></bpmn:timerEventDefinition>
@@ -389,7 +532,7 @@ function BpmnCampaignModelerDemo() {
           ? `    <bpmn:sequenceFlow id="${e.id}" sourceRef="${e.source}" targetRef="${e.target}">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${e.condition}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>`
-          : `    <bpmn:sequenceFlow id="${e.id}" sourceRef="${e.source}" targetRef="${e.target}" />`
+          : `    <bpmn:sequenceFlow id="${e.id}" sourceRef="${e.source}" targetRef="${e.target}" />`,
       )
       .join("\n");
 
@@ -423,17 +566,24 @@ ${edgeLines}
           <span className="font-semibold text-slate-500">Process ID:</span>
           <input
             value={campaignName}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCampaignName(e.target.value.replace(/\s+/g, "_"))}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              setCampaignName(e.target.value.replace(/\s+/g, "_"))
+            }
             className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono w-48"
           />
           <label className="inline-flex items-center gap-1.5 ml-2 cursor-pointer text-slate-600 dark:text-slate-300">
             <input
               type="checkbox"
               checked={simBranchYes}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSimBranchYes(e.target.checked)}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setSimBranchYes(e.target.checked)
+              }
               className="rounded text-indigo-600"
             />
-            <span>Gateway Path: {simBranchYes ? "True (Branch 1)" : "False (Branch 2)"}</span>
+            <span>
+              Gateway Path:{" "}
+              {simBranchYes ? "True (Branch 1)" : "False (Branch 2)"}
+            </span>
           </label>
         </div>
 
@@ -493,7 +643,9 @@ ${edgeLines}
                     <GripVertical className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <div>
                       <div className="text-xs font-semibold">{item.title}</div>
-                      <div className="text-[10px] text-slate-500">{item.subtitle}</div>
+                      <div className="text-[10px] text-slate-500">
+                        {item.subtitle}
+                      </div>
                     </div>
                   </div>
                   <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
@@ -515,21 +667,30 @@ ${edgeLines}
               onPointerLeave={handleCanvasPointerUp}
               onClick={() => setConnectFromId(null)}
               style={{
-                backgroundImage: "radial-gradient(circle, rgba(148,163,184,0.28) 1px, transparent 1px)",
+                backgroundImage:
+                  "radial-gradient(circle, rgba(148,163,184,0.28) 1px, transparent 1px)",
                 backgroundSize: "18px 18px",
               }}
               className="relative h-[300px] w-full rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 overflow-hidden select-none"
             >
               {connectFromId && (
                 <div className="absolute top-2 left-2 z-20 px-2.5 py-1 rounded bg-amber-500 text-white text-[11px] font-medium shadow">
-                  Click any target node to connect from <strong>{connectFromId}</strong>...
+                  Click any target node to connect from{" "}
+                  <strong>{connectFromId}</strong>...
                 </div>
               )}
 
               {/* SVG Sequence Flow Connectors */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none">
                 <defs>
-                  <marker id="bpmn-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <marker
+                    id="bpmn-arrow"
+                    markerWidth="8"
+                    markerHeight="8"
+                    refX="7"
+                    refY="4"
+                    orient="auto"
+                  >
                     <path d="M0,0 L8,4 L0,8 Z" fill="#6366f1" />
                   </marker>
                 </defs>
@@ -572,58 +733,83 @@ ${edgeLines}
                 const ringClass = isSimActive
                   ? "ring-4 ring-emerald-400 border-emerald-500 scale-105"
                   : isSelected
-                  ? "ring-2 ring-indigo-500 border-indigo-500"
-                  : "border-slate-400 dark:border-slate-600";
+                    ? "ring-2 ring-indigo-500 border-indigo-500"
+                    : "border-slate-400 dark:border-slate-600";
 
                 return (
                   <div
                     key={node.id}
                     onPointerDown={(e) => handleNodePointerDown(e, node)}
-                    style={{ left: node.x, top: node.y, transform: "translate(-50%, -50%)" }}
+                    style={{
+                      left: node.x,
+                      top: node.y,
+                      transform: "translate(-50%, -50%)",
+                    }}
                     className="absolute z-10 cursor-move flex flex-col items-center group"
                   >
                     {node.type === "startEvent" && (
-                      <div className={`w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950 border-2 flex items-center justify-center shadow-sm transition ${ringClass}`}>
+                      <div
+                        className={`w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950 border-2 flex items-center justify-center shadow-sm transition ${ringClass}`}
+                      >
                         <div className="w-3 h-3 rounded-full bg-emerald-500" />
                       </div>
                     )}
 
                     {node.type === "endEvent" && (
-                      <div className={`w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950 border-4 flex items-center justify-center shadow-sm transition ${ringClass}`}>
+                      <div
+                        className={`w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950 border-4 flex items-center justify-center shadow-sm transition ${ringClass}`}
+                      >
                         <div className="w-2.5 h-2.5 rounded-full bg-rose-500" />
                       </div>
                     )}
 
                     {node.type === "timerEvent" && (
-                      <div className={`w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-950 border-2 border-dashed flex items-center justify-center text-[10px] font-bold text-amber-600 shadow-sm transition ${ringClass}`}>
+                      <div
+                        className={`w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-950 border-2 border-dashed flex items-center justify-center text-[10px] font-bold text-amber-600 shadow-sm transition ${ringClass}`}
+                      >
                         ⏱
                       </div>
                     )}
 
                     {node.type === "exclusiveGateway" && (
-                      <div className={`w-10 h-10 rotate-45 bg-amber-50 dark:bg-amber-950 border-2 flex items-center justify-center shadow-sm transition ${ringClass}`}>
-                        <span className="-rotate-45 font-extrabold text-xs text-amber-600">X</span>
+                      <div
+                        className={`w-10 h-10 rotate-45 bg-amber-50 dark:bg-amber-950 border-2 flex items-center justify-center shadow-sm transition ${ringClass}`}
+                      >
+                        <span className="-rotate-45 font-extrabold text-xs text-amber-600">
+                          X
+                        </span>
                       </div>
                     )}
 
-                    {(node.type === "serviceTask" || node.type === "userTask") && (
-                      <div className={`px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border-2 shadow-sm min-w-[96px] text-center transition ${ringClass}`}>
+                    {(node.type === "serviceTask" ||
+                      node.type === "userTask") && (
+                      <div
+                        className={`px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border-2 shadow-sm min-w-[96px] text-center transition ${ringClass}`}
+                      >
                         <div className="text-[9px] font-mono uppercase text-indigo-500">
-                          {node.type === "serviceTask" ? "⚙ Service" : "👤 User"}
+                          {node.type === "serviceTask"
+                            ? "⚙ Service"
+                            : "👤 User"}
                         </div>
-                        <div className="text-[11px] font-semibold truncate max-w-[105px]">{node.label}</div>
+                        <div className="text-[11px] font-semibold truncate max-w-[105px]">
+                          {node.label}
+                        </div>
                       </div>
                     )}
 
                     <span className="mt-1 px-1.5 py-0.2 rounded bg-white/90 dark:bg-slate-900/90 text-[10px] font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                      {node.type === "serviceTask" || node.type === "userTask" ? node.id : node.label}
+                      {node.type === "serviceTask" || node.type === "userTask"
+                        ? node.id
+                        : node.label}
                     </span>
                   </div>
                 );
               })}
             </div>
             <p className="text-[11px] text-slate-500">
-              Tip: Drag any element from the left palette onto the grid, drag existing nodes to rearrange, or select a node and click <strong>Connect Next</strong> to draw sequence flows.
+              Tip: Drag any element from the left palette onto the grid, drag
+              existing nodes to rearrange, or select a node and click{" "}
+              <strong>Connect Next</strong> to draw sequence flows.
             </p>
           </div>
 
@@ -636,7 +822,9 @@ ${edgeLines}
             {selectedNode ? (
               <div className="space-y-2.5 text-xs">
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-0.5">Element ID</label>
+                  <label className="block text-[11px] text-slate-500 mb-0.5">
+                    Element ID
+                  </label>
                   <input
                     value={selectedNode.id}
                     disabled
@@ -644,17 +832,23 @@ ${edgeLines}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-0.5">Step Label</label>
+                  <label className="block text-[11px] text-slate-500 mb-0.5">
+                    Step Label
+                  </label>
                   <input
                     value={selectedNode.label}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateSelectedNode({ label: e.target.value })}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      updateSelectedNode({ label: e.target.value })
+                    }
                     className="w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
                   />
                 </div>
 
                 {selectedNode.type === "serviceTask" && (
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-0.5">camunda:topic (External Worker)</label>
+                    <label className="block text-[11px] text-slate-500 mb-0.5">
+                      camunda:topic (External Worker)
+                    </label>
                     <input
                       value={selectedNode.camundaTopic || ""}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -667,7 +861,9 @@ ${edgeLines}
 
                 {selectedNode.type === "userTask" && (
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-0.5">camunda:assignee</label>
+                    <label className="block text-[11px] text-slate-500 mb-0.5">
+                      camunda:assignee
+                    </label>
                     <input
                       value={selectedNode.camundaAssignee || ""}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -680,7 +876,9 @@ ${edgeLines}
 
                 {selectedNode.type === "timerEvent" && (
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-0.5">ISO-8601 Timer Duration</label>
+                    <label className="block text-[11px] text-slate-500 mb-0.5">
+                      ISO-8601 Timer Duration
+                    </label>
                     <input
                       value={selectedNode.timerDuration || "PT24H"}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -713,7 +911,9 @@ ${edgeLines}
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-slate-500">Click any node on the canvas to configure Camunda properties.</p>
+              <p className="text-xs text-slate-500">
+                Click any node on the canvas to configure Camunda properties.
+              </p>
             )}
           </div>
         </div>
@@ -725,7 +925,10 @@ ${edgeLines}
           Camunda Engine & Modeler Event Stream
         </div>
         {simLogs.map((log, i) => (
-          <div key={i} className="text-xs font-mono text-slate-600 dark:text-slate-300">
+          <div
+            key={i}
+            className="text-xs font-mono text-slate-600 dark:text-slate-300"
+          >
             • {log}
           </div>
         ))}
@@ -747,8 +950,16 @@ interface RequestTrace {
 function ApiCacheInspectorDemo() {
   const [query, setQuery] = useState<string>("");
   const [cache, setCache] = useState<Record<string, string[]>>({
-    react: ["React 19 Concurrent Rendering", "React Server Components", "React Custom Hooks"],
-    camunda: ["Camunda 8 Zeebe Engine", "External Task Worker Pattern", "BPMN 2.0 Gateways"],
+    react: [
+      "React 19 Concurrent Rendering",
+      "React Server Components",
+      "React Custom Hooks",
+    ],
+    camunda: [
+      "Camunda 8 Zeebe Engine",
+      "External Task Worker Pattern",
+      "BPMN 2.0 Gateways",
+    ],
   });
   const [traces, setTraces] = useState<RequestTrace[]>([]);
   const [results, setResults] = useState<string[]>(cache.react);
@@ -777,7 +988,12 @@ function ApiCacheInspectorDemo() {
     setTimeout(() => {
       if (currentReqId !== reqCounter.current) {
         setTraces((prev) => [
-          { id: currentReqId, query: term, outcome: "ABORTED_RACE", latencyMs: simulatedDelay },
+          {
+            id: currentReqId,
+            query: term,
+            outcome: "ABORTED_RACE",
+            latencyMs: simulatedDelay,
+          },
           ...prev.slice(0, 5),
         ]);
         return;
@@ -792,7 +1008,12 @@ function ApiCacheInspectorDemo() {
       setResults(freshData);
       setInFlight(false);
       setTraces((prev) => [
-        { id: currentReqId, query: term, outcome: "NETWORK_200", latencyMs: simulatedDelay },
+        {
+          id: currentReqId,
+          query: term,
+          outcome: "NETWORK_200",
+          latencyMs: simulatedDelay,
+        },
         ...prev.slice(0, 5),
       ]);
     }, simulatedDelay);
@@ -803,7 +1024,9 @@ function ApiCacheInspectorDemo() {
       <div className="flex flex-wrap items-center gap-2">
         <input
           value={query}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => runSearch(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            runSearch(e.target.value)
+          }
           placeholder="Type rapidly (e.g., 'react', 'camunda', 'graphql') to test AbortController & LRU cache..."
           className="flex-1 min-w-[260px] px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
         />
@@ -827,7 +1050,10 @@ function ApiCacheInspectorDemo() {
           </div>
           <ul className="space-y-1.5 text-xs">
             {results.map((item) => (
-              <li key={item} className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <li
+                key={item}
+                className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+              >
                 {item}
               </li>
             ))}
@@ -839,10 +1065,15 @@ function ApiCacheInspectorDemo() {
             Network & Race-Condition Trace Log
           </div>
           {traces.length === 0 && (
-            <p className="text-xs text-slate-500">Click a preset pill or type in the search box to inspect traces.</p>
+            <p className="text-xs text-slate-500">
+              Click a preset pill or type in the search box to inspect traces.
+            </p>
           )}
           {traces.map((t) => (
-            <div key={t.id} className="flex items-center justify-between text-xs font-mono">
+            <div
+              key={t.id}
+              className="flex items-center justify-between text-xs font-mono"
+            >
               <span>
                 #{t.id} "{t.query}"
               </span>
@@ -851,8 +1082,8 @@ function ApiCacheInspectorDemo() {
                   t.outcome === "CACHE_HIT"
                     ? "text-emerald-500"
                     : t.outcome === "ABORTED_RACE"
-                    ? "text-amber-500"
-                    : "text-sky-500"
+                      ? "text-amber-500"
+                      : "text-sky-500"
                 }
               >
                 {t.outcome} ({t.latencyMs}ms)
@@ -871,7 +1102,7 @@ function ApiCacheInspectorDemo() {
 function RichTextStudioDemo() {
   const [template, setTemplate] = useState<string>(
     `<h4 class="font-bold text-base mb-1">Offer Summary — {{company}}</h4>
-<p>Welcome <strong>{{candidate}}</strong>! You are joining as <strong>{{role}}</strong> on <strong>{{startDate}}</strong>.</p>`
+<p>Welcome <strong>{{candidate}}</strong>! You are joining as <strong>{{role}}</strong> on <strong>{{startDate}}</strong>.</p>`,
   );
   const [vars, setVars] = useState<Record<string, string>>({
     company: "Enterprise Tech",
@@ -887,7 +1118,7 @@ function RichTextStudioDemo() {
   const renderedPreview = useMemo(() => {
     return Object.entries(vars).reduce(
       (acc, [key, value]) => acc.replaceAll(`{{${key}}}`, value || `[${key}]`),
-      template
+      template,
     );
   }, [template, vars]);
 
@@ -924,7 +1155,9 @@ function RichTextStudioDemo() {
           <textarea
             rows={4}
             value={template}
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setTemplate(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+              setTemplate(e.target.value)
+            }
             className="w-full p-2.5 text-xs font-mono rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
           />
         </div>
@@ -962,10 +1195,15 @@ function VirtualizedGridDemo() {
       Array.from({ length: 10000 }, (_, i) => ({
         id: i + 1,
         engineer: `Module #${i + 1}`,
-        stack: i % 3 === 0 ? "React 19 + TS" : i % 3 === 1 ? "Next.js App Router" : "Redux Toolkit",
+        stack:
+          i % 3 === 0
+            ? "React 19 + TS"
+            : i % 3 === 1
+              ? "Next.js App Router"
+              : "Redux Toolkit",
         latency: `${(i % 12) + 4}ms`,
       })),
-    []
+    [],
   );
 
   const filteredRows = useMemo(
@@ -973,9 +1211,9 @@ function VirtualizedGridDemo() {
       rows.filter(
         (r) =>
           r.engineer.toLowerCase().includes(filter.toLowerCase()) ||
-          r.stack.toLowerCase().includes(filter.toLowerCase())
+          r.stack.toLowerCase().includes(filter.toLowerCase()),
       ),
-    [rows, filter]
+    [rows, filter],
   );
 
   const startIndex = Math.floor(scrollTop / ROW_HEIGHT);
@@ -1001,22 +1239,35 @@ function VirtualizedGridDemo() {
       </div>
 
       <div
-        onScroll={(e: React.UIEvent<HTMLDivElement>) => setScrollTop(e.currentTarget.scrollTop)}
+        onScroll={(e: React.UIEvent<HTMLDivElement>) =>
+          setScrollTop(e.currentTarget.scrollTop)
+        }
         style={{ height: VIEWPORT_HEIGHT }}
         className="overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 relative"
       >
-        <div style={{ height: filteredRows.length * ROW_HEIGHT, position: "relative" }}>
-          <div style={{ transform: `translateY(${startIndex * ROW_HEIGHT}px)` }}>
+        <div
+          style={{
+            height: filteredRows.length * ROW_HEIGHT,
+            position: "relative",
+          }}
+        >
+          <div
+            style={{ transform: `translateY(${startIndex * ROW_HEIGHT}px)` }}
+          >
             {visibleRows.map((row) => (
               <div
                 key={row.id}
                 style={{ height: ROW_HEIGHT }}
                 className="grid grid-cols-4 items-center px-3 text-xs border-b border-slate-100 dark:border-slate-800"
               >
-                <span className="font-mono text-indigo-600 dark:text-indigo-400">#{row.id}</span>
+                <span className="font-mono text-indigo-600 dark:text-indigo-400">
+                  #{row.id}
+                </span>
                 <span className="font-medium">{row.engineer}</span>
                 <span className="text-slate-500">{row.stack}</span>
-                <span className="text-right font-mono text-emerald-600 dark:text-emerald-400">{row.latency}</span>
+                <span className="text-right font-mono text-emerald-600 dark:text-emerald-400">
+                  {row.latency}
+                </span>
               </div>
             ))}
           </div>
@@ -1036,7 +1287,13 @@ interface TabsContextType {
 
 const CompoundTabsContext = createContext<TabsContextType | null>(null);
 
-function CompoundTabs({ defaultValue, children }: { defaultValue: string; children: React.ReactNode }) {
+function CompoundTabs({
+  defaultValue,
+  children,
+}: {
+  defaultValue: string;
+  children: React.ReactNode;
+}) {
   const [activeTab, setActiveTab] = useState<string>(defaultValue);
   return (
     <CompoundTabsContext.Provider value={{ activeTab, setActiveTab }}>
@@ -1045,7 +1302,13 @@ function CompoundTabs({ defaultValue, children }: { defaultValue: string; childr
   );
 }
 
-function CompoundTabTrigger({ value, label }: { value: string; label: string }) {
+function CompoundTabTrigger({
+  value,
+  label,
+}: {
+  value: string;
+  label: string;
+}) {
   const ctx = useContext(CompoundTabsContext);
   if (!ctx) return null;
   const isActive = ctx.activeTab === value;
@@ -1064,10 +1327,20 @@ function CompoundTabTrigger({ value, label }: { value: string; label: string }) 
   );
 }
 
-function CompoundTabContent({ value, children }: { value: string; children: React.ReactNode }) {
+function CompoundTabContent({
+  value,
+  children,
+}: {
+  value: string;
+  children: React.ReactNode;
+}) {
   const ctx = useContext(CompoundTabsContext);
   if (!ctx || ctx.activeTab !== value) return null;
-  return <div className="mt-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">{children}</div>;
+  return (
+    <div className="mt-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+      {children}
+    </div>
+  );
 }
 
 /* =========================================================
@@ -1075,7 +1348,12 @@ function CompoundTabContent({ value, children }: { value: string; children: Reac
    ========================================================= */
 function GitHubIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
       <path
         fillRule="evenodd"
         clipRule="evenodd"
@@ -1087,7 +1365,12 @@ function GitHubIcon({ className = "w-4 h-4" }: { className?: string }) {
 
 function LinkedInIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
       <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19ZM8.34 17.34V10.67H6.12V17.34H8.34ZM7.23 9.75A1.29 1.29 0 1 0 7.23 7.17A1.29 1.29 0 0 0 7.23 9.75ZM17.89 17.34V13.68C17.89 11.72 16.84 10.52 15.14 10.52C13.97 10.52 13.35 11.16 13.04 11.63V10.67H10.9C10.93 11.27 10.9 17.34 10.9 17.34H13.12V13.62C13.12 13.42 13.13 13.22 13.19 13.08C13.35 12.68 13.72 12.27 14.34 12.27C15.14 12.27 15.67 12.88 15.67 13.77V17.34H17.89Z" />
     </svg>
   );
@@ -1098,7 +1381,9 @@ function LinkedInIcon({ className = "w-4 h-4" }: { className?: string }) {
    ========================================================= */
 export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(true);
-  const [activeDemo, setActiveDemo] = useState<"bpmn" | "cache" | "editor" | "grid" | "compound">("bpmn");
+  const [activeDemo, setActiveDemo] = useState<
+    "bpmn" | "cache" | "editor" | "grid" | "compound"
+  >("bpmn");
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
@@ -1112,25 +1397,35 @@ export default function App() {
             NSS<span className="text-slate-800 dark:text-slate-200">.dev</span>
           </span>
           <nav className="hidden sm:flex items-center gap-6 text-sm text-slate-600 dark:text-slate-300">
-            <a href="#projects" className="hover:text-indigo-500">Interactive Demos</a>
-            <a href="#experience" className="hover:text-indigo-500">Experience</a>
-            <a href="#skills" className="hover:text-indigo-500">Tech Stack</a>
+            <a href="#projects" className="hover:text-indigo-500">
+              Interactive Demos
+            </a>
+            <a href="#experience" className="hover:text-indigo-500">
+              Experience
+            </a>
+            <a href="#skills" className="hover:text-indigo-500">
+              Tech Stack
+            </a>
           </nav>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+            <a
+              href="/Naveen_Saini_Resume.pdf"
+              download="Naveen_Saini_Resume.pdf"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 transition"
             >
-              <Printer className="w-3.5 h-3.5" /> Print Resume
-            </button>
+              <Download className="w-3.5 h-3.5" /> Download Resume
+            </a>
             <button
               type="button"
               aria-label="Toggle theme"
               onClick={() => setDarkMode((d) => !d)}
               className="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
-              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+              {darkMode ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
             </button>
           </div>
         </div>
@@ -1139,7 +1434,8 @@ export default function App() {
       <main className="max-w-6xl mx-auto px-4 py-10 space-y-14">
         <section className="space-y-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-            <Sparkles className="w-3.5 h-3.5" /> Open to Technical Lead & Senior Frontend Roles
+            <Sparkles className="w-3.5 h-3.5" /> Open to Technical Lead & Senior
+            Frontend Roles
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
             {PROFILE.name}
@@ -1190,10 +1486,12 @@ export default function App() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <h2 className="text-2xl font-bold flex items-center gap-2">
-                <Code2 className="w-6 h-6 text-indigo-500" /> Interactive Architecture Demos
+                <Code2 className="w-6 h-6 text-indigo-500" /> Interactive
+                Architecture Demos
               </h2>
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                Live, working enterprise patterns built directly into this portfolio.
+                Live, working enterprise patterns built directly into this
+                portfolio.
               </p>
             </div>
             <div className="flex flex-wrap gap-2 no-print">
@@ -1259,7 +1557,9 @@ export default function App() {
             {activeDemo === "bpmn" && (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <h3 className="font-semibold">1. Visual BPMN 2.0 / Camunda Custom Campaign Builder</h3>
+                  <h3 className="font-semibold">
+                    1. Visual BPMN 2.0 / Camunda Custom Campaign Builder
+                  </h3>
                   <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400">
                     Drag & Drop Modeler • Dynamic BPMN XML • Token Simulator
                   </span>
@@ -1271,7 +1571,9 @@ export default function App() {
             {activeDemo === "cache" && (
               <>
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">2. Race-Condition Safe API & LRU Cache Inspector</h3>
+                  <h3 className="font-semibold">
+                    2. Race-Condition Safe API & LRU Cache Inspector
+                  </h3>
                   <span className="text-xs font-mono text-sky-600 dark:text-sky-400">
                     AbortController • Stale-Request Guard
                   </span>
@@ -1283,7 +1585,9 @@ export default function App() {
             {activeDemo === "editor" && (
               <>
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">3. Rich-Text Template & Dynamic Variable Studio</h3>
+                  <h3 className="font-semibold">
+                    3. Rich-Text Template & Dynamic Variable Studio
+                  </h3>
                   <a
                     href="https://github.com/naveen1714/rich-text-template-studio"
                     target="_blank"
@@ -1300,7 +1604,9 @@ export default function App() {
             {activeDemo === "grid" && (
               <>
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">4. Zero-Dependency 10,000-Row Virtualized Data Grid</h3>
+                  <h3 className="font-semibold">
+                    4. Zero-Dependency 10,000-Row Virtualized Data Grid
+                  </h3>
                   <a
                     href="https://github.com/naveen1714/react-virtualized-grid"
                     target="_blank"
@@ -1317,7 +1623,9 @@ export default function App() {
             {activeDemo === "compound" && (
               <>
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">5. Compound Component UI Kit (Context Composition)</h3>
+                  <h3 className="font-semibold">
+                    5. Compound Component UI Kit (Context Composition)
+                  </h3>
                   <a
                     href="https://github.com/naveen1714/react-compound-ui-kit"
                     target="_blank"
@@ -1329,18 +1637,27 @@ export default function App() {
                 </div>
                 <CompoundTabs defaultValue="pattern">
                   <div className="flex gap-2">
-                    <CompoundTabTrigger value="pattern" label="Compound Pattern" />
+                    <CompoundTabTrigger
+                      value="pattern"
+                      label="Compound Pattern"
+                    />
                     <CompoundTabTrigger value="ts" label="Strict TypeScript" />
-                    <CompoundTabTrigger value="perf" label="Zero Prop Drilling" />
+                    <CompoundTabTrigger
+                      value="perf"
+                      label="Zero Prop Drilling"
+                    />
                   </div>
                   <CompoundTabContent value="pattern">
-                    Parent and child components share implicit state via React Context, keeping consumer JSX clean and declarative.
+                    Parent and child components share implicit state via React
+                    Context, keeping consumer JSX clean and declarative.
                   </CompoundTabContent>
                   <CompoundTabContent value="ts">
-                    Typed context boundaries prevent invalid child usage and provide full autocomplete across component slots.
+                    Typed context boundaries prevent invalid child usage and
+                    provide full autocomplete across component slots.
                   </CompoundTabContent>
                   <CompoundTabContent value="perf">
-                    Only active tab panels mount in the DOM, keeping rendering lightweight across complex dashboards.
+                    Only active tab panels mount in the DOM, keeping rendering
+                    lightweight across complex dashboards.
                   </CompoundTabContent>
                 </CompoundTabs>
               </>
@@ -1389,7 +1706,9 @@ export default function App() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1">
                     <h3 className="font-bold text-base">{exp.role}</h3>
-                    <span className="text-xs font-mono text-indigo-600 dark:text-indigo-400">{exp.period}</span>
+                    <span className="text-xs font-mono text-indigo-600 dark:text-indigo-400">
+                      {exp.period}
+                    </span>
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {exp.company} • {exp.location}
@@ -1412,11 +1731,15 @@ export default function App() {
               <GraduationCap className="w-6 h-6 text-indigo-500" /> Education
             </h2>
             <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 space-y-2">
-              <h3 className="font-bold text-base">B.Tech in Computer Science</h3>
+              <h3 className="font-bold text-base">
+                B.Tech in Computer Science
+              </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300">
                 Vaish College of Engineering, MDU
               </p>
-              <p className="text-xs font-mono text-indigo-600 dark:text-indigo-400">Graduated 2013</p>
+              <p className="text-xs font-mono text-indigo-600 dark:text-indigo-400">
+                Graduated 2013
+              </p>
             </div>
           </div>
         </section>
