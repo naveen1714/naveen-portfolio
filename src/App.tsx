@@ -14,6 +14,12 @@ import {
   GraduationCap,
   CheckCircle2,
   Sparkles,
+  Play,
+  Trash2,
+  Link2,
+  Download,
+  GripVertical,
+  RotateCcw,
 } from "lucide-react";
 
 interface ExperienceItem {
@@ -28,9 +34,9 @@ const PROFILE = {
   name: "Naveen Saini",
   title: "Technical Lead & Senior Frontend Engineer",
   tagline:
-    "8+ years architecting scalable React, Next.js, and TypeScript web applications with high-performance UI systems, BPMN/Camunda workflow orchestration, and clean frontend architecture.",
+    "8+ years architecting scalable React, Next.js, and TypeScript web applications with high-performance UI systems, visual BPMN/Camunda workflow builders, and clean frontend architecture.",
   location: "Gurugram, Delhi-NCR, India",
-  phone: "+91 8700191667",
+  phone: "+91 93194 21667",
   email: "naveen1714@gmail.com",
   github: "https://github.com/naveen1714",
   linkedin: "https://linkedin.com/in/naveen-saini-dev",
@@ -39,7 +45,7 @@ const PROFILE = {
 const SKILLS: Record<string, string[]> = {
   "Frontend Core": ["React 18/19", "Next.js (App Router)", "TypeScript", "JavaScript (ES6+)", "HTML5 / CSS3", "Tailwind CSS"],
   "State & Data": ["Redux Toolkit", "React Query / TanStack", "Context API", "REST APIs", "GraphQL"],
-  "Workflow & Arch": ["BPMN 2.0 / Camunda", "Code Splitting", "List Virtualization", "Core Web Vitals", "Micro-Frontends"],
+  "Workflow & Arch": ["BPMN 2.0 / Camunda", "Visual Canvas / SVG", "Code Splitting", "List Virtualization", "Micro-Frontends"],
   "Backend & Tooling": ["Node.js", "Express", "PostgreSQL / MongoDB", "Git / GitHub", "Vite", "CI/CD & Vercel"],
 };
 
@@ -51,7 +57,7 @@ const EXPERIENCE: ExperienceItem[] = [
     location: "Noida / Hybrid",
     highlights: [
       "Architected modular React & TypeScript enterprise platforms, reducing bundle size by 35% via route-level code splitting and lazy loading.",
-      "Engineered dynamic rich-text template editors and workflow-driven UIs supporting real-time variable injection and multi-step approvals.",
+      "Engineered drag-and-drop BPMN 2.0 / Camunda campaign workflow builders and rich-text template studios with real-time XML & variable binding.",
       "Mentored frontend engineers, led PR code reviews, and standardized reusable UI component libraries across multiple client teams.",
     ],
   },
@@ -77,289 +83,652 @@ const EXPERIENCE: ExperienceItem[] = [
 ];
 
 /* =========================================================
-   INTERACTIVE DEMO 1: BPMN 2.0 / Camunda Workflow Engine
+   INTERACTIVE DEMO 1: BPMN 2.0 / Camunda Visual Campaign Modeler
+   - Drag & Drop events/tasks/gateways from palette onto canvas
+   - Drag nodes freely around the canvas to arrange flow
+   - Link nodes with Sequence Flows + conditions
+   - Configure Camunda properties (topic, timer, assignee, expression)
+   - Simulate token execution & inspect live BPMN 2.0 XML
    ========================================================= */
-type StepId =
-  | "start"
-  | "validate_task"
-  | "gateway_amount"
-  | "manager_approval"
-  | "auto_approve"
-  | "disburse_service"
-  | "end_approved"
-  | "end_rejected";
+type BpmnNodeType =
+  | "startEvent"
+  | "timerEvent"
+  | "serviceTask"
+  | "userTask"
+  | "exclusiveGateway"
+  | "endEvent";
 
-interface AuditEntry {
-  time: string;
-  node: string;
-  event: string;
+interface BpmnNode {
+  id: string;
+  type: BpmnNodeType;
+  label: string;
+  x: number;
+  y: number;
+  camundaTopic?: string;
+  camundaAssignee?: string;
+  timerDuration?: string;
 }
 
-function BpmnCamundaDemo() {
-  const [applicant, setApplicant] = useState<string>("Naveen Saini");
-  const [amount, setAmount] = useState<number>(75000);
-  const [currentStep, setCurrentStep] = useState<StepId>("start");
-  const [instanceId, setInstanceId] = useState<string>("proc-8942-camunda");
-  const [auditLog, setAuditLog] = useState<AuditEntry[]>([
-    { time: "10:00:01", node: "StartEvent_1", event: "Process definition 'loan_approval_v2' deployed" },
+interface BpmnEdge {
+  id: string;
+  source: string;
+  target: string;
+  condition?: string;
+}
+
+const PALETTE_ITEMS: { type: BpmnNodeType; title: string; subtitle: string; badge: string }[] = [
+  { type: "startEvent", title: "Start Event", subtitle: "Campaign Trigger", badge: "Event" },
+  { type: "timerEvent", title: "Timer Catch Event", subtitle: "Wait / Delay (ISO)", badge: "Timer" },
+  { type: "serviceTask", title: "Service Task", subtitle: "External Worker Topic", badge: "Camunda" },
+  { type: "userTask", title: "User Task", subtitle: "Human Approval", badge: "Task" },
+  { type: "exclusiveGateway", title: "Exclusive Gateway", subtitle: "XOR Branch Rule", badge: "Gateway" },
+  { type: "endEvent", title: "End Event", subtitle: "Campaign Complete", badge: "Event" },
+];
+
+const INITIAL_CAMPAIGN_NODES: BpmnNode[] = [
+  { id: "Start_Campaign", type: "startEvent", label: "User Signup", x: 55, y: 120 },
+  {
+    id: "Task_WelcomeEmail",
+    type: "serviceTask",
+    label: "Send Welcome Email",
+    x: 185,
+    y: 120,
+    camundaTopic: "send-email-worker",
+  },
+  {
+    id: "Timer_Wait24h",
+    type: "timerEvent",
+    label: "Wait 24 Hours",
+    x: 345,
+    y: 120,
+    timerDuration: "PT24H",
+  },
+  {
+    id: "Gateway_Opened",
+    type: "exclusiveGateway",
+    label: "Opened?",
+    x: 475,
+    y: 120,
+  },
+  {
+    id: "Task_PushOffer",
+    type: "serviceTask",
+    label: "Trigger Push Offer",
+    x: 615,
+    y: 55,
+    camundaTopic: "push-notification",
+  },
+  {
+    id: "Task_SalesFollowup",
+    type: "userTask",
+    label: "Sales Call Task",
+    x: 615,
+    y: 185,
+    camundaAssignee: "campaign-lead",
+  },
+  { id: "End_Campaign", type: "endEvent", label: "Completed", x: 765, y: 120 },
+];
+
+const INITIAL_CAMPAIGN_EDGES: BpmnEdge[] = [
+  { id: "Flow_1", source: "Start_Campaign", target: "Task_WelcomeEmail" },
+  { id: "Flow_2", source: "Task_WelcomeEmail", target: "Timer_Wait24h" },
+  { id: "Flow_3", source: "Timer_Wait24h", target: "Gateway_Opened" },
+  { id: "Flow_4", source: "Gateway_Opened", target: "Task_PushOffer", condition: "${opened == true}" },
+  { id: "Flow_5", source: "Gateway_Opened", target: "Task_SalesFollowup", condition: "${opened == false}" },
+  { id: "Flow_6", source: "Task_PushOffer", target: "End_Campaign" },
+  { id: "Flow_7", source: "Task_SalesFollowup", target: "End_Campaign" },
+];
+
+function BpmnCampaignModelerDemo() {
+  const [campaignName, setCampaignName] = useState<string>("onboarding_drip_campaign");
+  const [nodes, setNodes] = useState<BpmnNode[]>(INITIAL_CAMPAIGN_NODES);
+  const [edges, setEdges] = useState<BpmnEdge[]>(INITIAL_CAMPAIGN_EDGES);
+  const [selectedNodeId, setSelectedNodeId] = useState<string>("Task_WelcomeEmail");
+  const [connectFromId, setConnectFromId] = useState<string | null>(null);
+  const [activeSimNodeId, setActiveSimNodeId] = useState<string | null>(null);
+  const [simBranchYes, setSimBranchYes] = useState<boolean>(true);
+  const [simLogs, setSimLogs] = useState<string[]>([
+    "Ready: Drag elements from left palette onto canvas, drag nodes to reposition, or click 'Simulate Campaign'.",
   ]);
+  const [showXml, setShowXml] = useState<boolean>(false);
 
-  const logEvent = (node: string, event: string) => {
-    const now = new Date().toTimeString().slice(0, 8);
-    setAuditLog((prev) => [{ time: now, node, event }, ...prev.slice(0, 6)]);
-  };
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const draggingNodeRef = useRef<{ id: string; offsetX: number; offsetY: number } | null>(null);
 
-  const startProcess = () => {
-    const newId = `proc-${Math.floor(1000 + Math.random() * 9000)}-camunda`;
-    setInstanceId(newId);
-    setCurrentStep("validate_task");
-    logEvent("ServiceTask_KYC", `Instance ${newId} started → Automated KYC & Credit Check passed`);
-    setTimeout(() => {
-      setCurrentStep("gateway_amount");
-    }, 350);
-  };
-
-  const evaluateGateway = () => {
-    if (amount > 50000) {
-      setCurrentStep("manager_approval");
-      logEvent(
-        "ExclusiveGateway_1",
-        `Amount ₹${amount.toLocaleString()} > ₹50,000 → Routed to UserTask_ManagerApproval`
-      );
-    } else {
-      setCurrentStep("auto_approve");
-      logEvent(
-        "ExclusiveGateway_1",
-        `Amount ₹${amount.toLocaleString()} ≤ ₹50,000 → Fast-track Auto-Approval`
-      );
-    }
-  };
-
-  const completeUserTask = (approved: boolean) => {
-    if (approved) {
-      setCurrentStep("disburse_service");
-      logEvent("UserTask_ManagerApproval", "Task claimed & approved by Technical Lead");
-    } else {
-      setCurrentStep("end_rejected");
-      logEvent("UserTask_ManagerApproval", "Task rejected → Process terminated at EndEvent_Rejected");
-    }
-  };
-
-  const runExternalWorker = () => {
-    setCurrentStep("end_approved");
-    logEvent(
-      "ExternalTask_Disburse",
-      "Worker fetched & locked topic 'disburse-funds' → Completed (200 OK)"
-    );
-  };
-
-  const generatedBpmnXml = useMemo(
-    () => `<?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:camunda="http://camunda.org/schema/1.0/bpmn">
-  <bpmn:process id="loan_approval_v2" isExecutable="true">
-    <bpmn:startEvent id="StartEvent_1" name="Submitted" />
-    <bpmn:serviceTask id="ServiceTask_KYC" camunda:type="external" camunda:topic="kyc-verify" />
-    <bpmn:exclusiveGateway id="ExclusiveGateway_1" name="Amount &gt; 50k?" />
-    <bpmn:userTask id="UserTask_ManagerApproval" camunda:assignee="tech-lead" />
-    <bpmn:serviceTask id="ExternalTask_Disburse" camunda:type="external" camunda:topic="disburse-funds" />
-    <bpmn:endEvent id="EndEvent_Approved" name="Completed" />
-  </bpmn:process>
-</bpmn:definitions>`,
-    []
+  const selectedNode = useMemo(
+    () => nodes.find((n) => n.id === selectedNodeId) || null,
+    [nodes, selectedNodeId]
   );
 
-  const isNodeActive = (nodes: StepId[]) => nodes.includes(currentStep);
+  // Drop new element from Palette onto Canvas
+  const handlePaletteDragStart = (e: React.DragEvent<HTMLDivElement>, type: BpmnNodeType) => {
+    e.dataTransfer.setData("application/bpmn-type", type);
+    e.dataTransfer.effectAllowed = "copy";
+  };
+
+  const handleCanvasDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  };
+
+  const handleCanvasDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const type = e.dataTransfer.getData("application/bpmn-type") as BpmnNodeType;
+    if (!type || !canvasRef.current) return;
+
+    const rect = canvasRef.current.getBoundingClientRect();
+    const x = Math.max(45, Math.min(rect.width - 65, e.clientX - rect.left));
+    const y = Math.max(40, Math.min(rect.height - 45, e.clientY - rect.top));
+
+    const suffix = Math.floor(100 + Math.random() * 900);
+    const defaults: Record<BpmnNodeType, Partial<BpmnNode>> = {
+      startEvent: { id: `Start_${suffix}`, label: "Campaign Start" },
+      timerEvent: { id: `Timer_${suffix}`, label: "Wait 12h", timerDuration: "PT12H" },
+      serviceTask: { id: `Service_${suffix}`, label: "Send SMS / Email", camundaTopic: "campaign-dispatch" },
+      userTask: { id: `UserTask_${suffix}`, label: "Review Lead", camundaAssignee: "marketing-ops" },
+      exclusiveGateway: { id: `Gateway_${suffix}`, label: "Clicked?" },
+      endEvent: { id: `End_${suffix}`, label: "End Flow" },
+    };
+
+    const newNode: BpmnNode = {
+      id: defaults[type].id!,
+      type,
+      label: defaults[type].label!,
+      x: Math.round(x),
+      y: Math.round(y),
+      camundaTopic: defaults[type].camundaTopic,
+      camundaAssignee: defaults[type].camundaAssignee,
+      timerDuration: defaults[type].timerDuration,
+    };
+
+    setNodes((prev) => [...prev, newNode]);
+    setSelectedNodeId(newNode.id);
+    setSimLogs((prev) => [`Added ${newNode.type} (${newNode.id}) at (${newNode.x}, ${newNode.y})`, ...prev.slice(0, 5)]);
+  };
+
+  // Reposition existing nodes smoothly on canvas
+  const handleNodePointerDown = (e: React.PointerEvent<HTMLDivElement>, node: BpmnNode) => {
+    e.stopPropagation();
+    if (connectFromId) {
+      if (connectFromId !== node.id) {
+        const exists = edges.some((ed) => ed.source === connectFromId && ed.target === node.id);
+        if (!exists) {
+          const sourceNode = nodes.find((n) => n.id === connectFromId);
+          const newEdge: BpmnEdge = {
+            id: `Flow_${Date.now().toString().slice(-4)}`,
+            source: connectFromId,
+            target: node.id,
+            condition: sourceNode?.type === "exclusiveGateway" ? "${engaged == true}" : undefined,
+          };
+          setEdges((prev) => [...prev, newEdge]);
+          setSimLogs((prev) => [`Connected ${connectFromId} → ${node.id}`, ...prev.slice(0, 5)]);
+        }
+      }
+      setConnectFromId(null);
+      setSelectedNodeId(node.id);
+      return;
+    }
+
+    setSelectedNodeId(node.id);
+    if (!canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    draggingNodeRef.current = {
+      id: node.id,
+      offsetX: e.clientX - rect.left - node.x,
+      offsetY: e.clientY - rect.top - node.y,
+    };
+  };
+
+  const handleCanvasPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingNodeRef.current || !canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const { id, offsetX, offsetY } = draggingNodeRef.current;
+    const nextX = Math.max(45, Math.min(rect.width - 65, Math.round(e.clientX - rect.left - offsetX)));
+    const nextY = Math.max(38, Math.min(rect.height - 42, Math.round(e.clientY - rect.top - offsetY)));
+
+    setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, x: nextX, y: nextY } : n)));
+  };
+
+  const handleCanvasPointerUp = () => {
+    draggingNodeRef.current = null;
+  };
+
+  const updateSelectedNode = (patch: Partial<BpmnNode>) => {
+    if (!selectedNode) return;
+    setNodes((prev) => prev.map((n) => (n.id === selectedNode.id ? { ...n, ...patch } : n)));
+  };
+
+  const deleteSelectedNode = () => {
+    if (!selectedNode) return;
+    const targetId = selectedNode.id;
+    setNodes((prev) => prev.filter((n) => n.id !== targetId));
+    setEdges((prev) => prev.filter((ed) => ed.source !== targetId && ed.target !== targetId));
+    setSelectedNodeId("");
+    setSimLogs((prev) => [`Removed element ${targetId} and attached sequence flows`, ...prev.slice(0, 5)]);
+  };
+
+  const resetTemplate = () => {
+    setNodes(INITIAL_CAMPAIGN_NODES);
+    setEdges(INITIAL_CAMPAIGN_EDGES);
+    setSelectedNodeId("Task_WelcomeEmail");
+    setActiveSimNodeId(null);
+    setConnectFromId(null);
+    setSimLogs(["Reset canvas to default Camunda Drip Campaign blueprint."]);
+  };
+
+  // Run visual token execution along the user's custom graph
+  const simulateWorkflow = () => {
+    const startNode = nodes.find((n) => n.type === "startEvent") || nodes[0];
+    if (!startNode) return;
+
+    const path: BpmnNode[] = [];
+    const visited = new Set<string>();
+    let curr: BpmnNode | undefined = startNode;
+
+    while (curr && !visited.has(curr.id)) {
+      visited.add(curr.id);
+      path.push(curr);
+      const outgoing = edges.filter((e) => e.source === curr!.id);
+      if (outgoing.length === 0) break;
+
+      let chosenEdge = outgoing[0];
+      if (curr.type === "exclusiveGateway" && outgoing.length > 1) {
+        chosenEdge = simBranchYes ? outgoing[0] : outgoing[1];
+      }
+      curr = nodes.find((n) => n.id === chosenEdge.target);
+    }
+
+    setSimLogs([`Started Camunda instance for '${campaignName}' (Branch: ${simBranchYes ? "Path A / True" : "Path B / False"})`]);
+    path.forEach((stepNode, idx) => {
+      setTimeout(() => {
+        setActiveSimNodeId(stepNode.id);
+        setSelectedNodeId(stepNode.id);
+        const detail =
+          stepNode.type === "serviceTask"
+            ? `External worker locked topic '${stepNode.camundaTopic || "default"}'`
+            : stepNode.type === "timerEvent"
+            ? `Timer scheduled (${stepNode.timerDuration || "PT1H"})`
+            : stepNode.type === "userTask"
+            ? `Assigned to '${stepNode.camundaAssignee || "lead"}'`
+            : stepNode.type === "exclusiveGateway"
+            ? `Evaluated XOR condition → ${simBranchYes ? "Branch 1" : "Branch 2"}`
+            : "Token passed";
+
+        setSimLogs((prev) => [`[${idx + 1}/${path.length}] ${stepNode.label}: ${detail}`, ...prev.slice(0, 5)]);
+        if (idx === path.length - 1) {
+          setTimeout(() => setActiveSimNodeId(null), 900);
+        }
+      }, idx * 550);
+    });
+  };
+
+  // Dynamically generate valid Camunda BPMN 2.0 XML from the current canvas state
+  const bpmnXml = useMemo(() => {
+    const nodeLines = nodes
+      .map((n) => {
+        if (n.type === "startEvent") return `    <bpmn:startEvent id="${n.id}" name="${n.label}" />`;
+        if (n.type === "endEvent") return `    <bpmn:endEvent id="${n.id}" name="${n.label}" />`;
+        if (n.type === "timerEvent") {
+          return `    <bpmn:intermediateCatchEvent id="${n.id}" name="${n.label}">
+      <bpmn:timerEventDefinition><bpmn:timeDuration>${n.timerDuration || "PT1H"}</bpmn:timeDuration></bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>`;
+        }
+        if (n.type === "serviceTask") {
+          return `    <bpmn:serviceTask id="${n.id}" name="${n.label}" camunda:type="external" camunda:topic="${n.camundaTopic || "worker-topic"}" />`;
+        }
+        if (n.type === "userTask") {
+          return `    <bpmn:userTask id="${n.id}" name="${n.label}" camunda:assignee="${n.camundaAssignee || "campaign-lead"}" />`;
+        }
+        return `    <bpmn:exclusiveGateway id="${n.id}" name="${n.label}" />`;
+      })
+      .join("\n");
+
+    const edgeLines = edges
+      .map((e) =>
+        e.condition
+          ? `    <bpmn:sequenceFlow id="${e.id}" sourceRef="${e.source}" targetRef="${e.target}">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${e.condition}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>`
+          : `    <bpmn:sequenceFlow id="${e.id}" sourceRef="${e.source}" targetRef="${e.target}" />`
+      )
+      .join("\n");
+
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  targetNamespace="http://camunda.org/examples">
+  <bpmn:process id="${campaignName}" name="${campaignName}" isExecutable="true">
+${nodeLines}
+${edgeLines}
+  </bpmn:process>
+</bpmn:definitions>`;
+  }, [nodes, edges, campaignName]);
+
+  const downloadBpmnXml = () => {
+    const blob = new Blob([bpmnXml], { type: "application/xml" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${campaignName || "campaign"}.bpmn`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-        <div className="flex flex-wrap items-center gap-3 text-xs">
-          <label className="flex items-center gap-1.5">
-            <span className="text-slate-500">Applicant:</span>
+      {/* Top Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="font-semibold text-slate-500">Process ID:</span>
+          <input
+            value={campaignName}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCampaignName(e.target.value.replace(/\s+/g, "_"))}
+            className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono w-48"
+          />
+          <label className="inline-flex items-center gap-1.5 ml-2 cursor-pointer text-slate-600 dark:text-slate-300">
             <input
-              value={applicant}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setApplicant(e.target.value)}
-              className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 w-36"
+              type="checkbox"
+              checked={simBranchYes}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSimBranchYes(e.target.checked)}
+              className="rounded text-indigo-600"
             />
+            <span>Gateway Path: {simBranchYes ? "True (Branch 1)" : "False (Branch 2)"}</span>
           </label>
-          <label className="flex items-center gap-1.5">
-            <span className="text-slate-500">Amount (₹):</span>
-            <input
-              type="number"
-              value={amount}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAmount(Number(e.target.value))}
-              className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 w-28 font-mono"
-            />
-          </label>
-          <span className="font-mono text-[11px] px-2 py-1 rounded bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-            Instance: {instanceId}
-          </span>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={startProcess}
-            className="px-3 py-1.5 text-xs font-medium rounded bg-indigo-600 text-white hover:bg-indigo-500"
+            onClick={simulateWorkflow}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-500"
           >
-            {currentStep === "start" || currentStep.startsWith("end_") ? "Start Process Instance" : "Restart Instance"}
+            <Play className="w-3.5 h-3.5" /> Simulate Campaign
           </button>
-
-          {currentStep === "gateway_amount" && (
-            <button
-              type="button"
-              onClick={evaluateGateway}
-              className="px-3 py-1.5 text-xs font-medium rounded bg-amber-600 text-white hover:bg-amber-500"
-            >
-              Evaluate XOR Gateway ({amount > 50000 ? "> ₹50k" : "≤ ₹50k"})
-            </button>
-          )}
-
-          {currentStep === "manager_approval" && (
-            <>
-              <button
-                type="button"
-                onClick={() => completeUserTask(true)}
-                className="px-3 py-1.5 text-xs font-medium rounded bg-emerald-600 text-white hover:bg-emerald-500"
-              >
-                Approve User Task
-              </button>
-              <button
-                type="button"
-                onClick={() => completeUserTask(false)}
-                className="px-3 py-1.5 text-xs font-medium rounded bg-rose-600 text-white hover:bg-rose-500"
-              >
-                Reject Task
-              </button>
-            </>
-          )}
-
-          {(currentStep === "disburse_service" || currentStep === "auto_approve") && (
-            <button
-              type="button"
-              onClick={runExternalWorker}
-              className="px-3 py-1.5 text-xs font-medium rounded bg-sky-600 text-white hover:bg-sky-500"
-            >
-              Complete External Worker Task
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setShowXml((v) => !v)}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            {showXml ? "Visual Canvas" : "Inspect BPMN XML"}
+          </button>
+          <button
+            type="button"
+            onClick={downloadBpmnXml}
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <Download className="w-3.5 h-3.5" /> .bpmn
+          </button>
+          <button
+            type="button"
+            onClick={resetTemplate}
+            title="Reset default campaign flow"
+            className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 
-      <div className="overflow-x-auto p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
-        <svg viewBox="0 0 760 150" className="w-full min-w-[640px] h-36">
-          <line x1="56" y1="75" x2="105" y2="75" stroke="#64748b" strokeWidth="2" />
-          <line x1="215" y1="75" x2="265" y2="75" stroke="#64748b" strokeWidth="2" />
-          <polyline points="295,55 295,32 355,32" fill="none" stroke="#64748b" strokeWidth="2" />
-          <polyline points="295,95 295,118 355,118" fill="none" stroke="#64748b" strokeWidth="2" />
-          <polyline points="475,32 520,32 520,75 545,75" fill="none" stroke="#64748b" strokeWidth="2" />
-          <polyline points="475,118 520,118 520,75 545,75" fill="none" stroke="#64748b" strokeWidth="2" />
-          <line x1="655" y1="75" x2="700" y2="75" stroke="#64748b" strokeWidth="2" />
-
-          <circle
-            cx="38"
-            cy="75"
-            r="18"
-            className={isNodeActive(["start"]) ? "fill-emerald-500/20 stroke-emerald-500" : "fill-slate-100 dark:fill-slate-900 stroke-slate-400"}
-            strokeWidth="2.5"
-          />
-          <text x="38" y="108" textAnchor="middle" className="fill-slate-500 text-[10px]">Start</text>
-
-          <rect
-            x="105"
-            y="50"
-            width="110"
-            height="50"
-            rx="8"
-            className={isNodeActive(["validate_task"]) ? "fill-indigo-500/20 stroke-indigo-500" : "fill-slate-100 dark:fill-slate-900 stroke-slate-400"}
-            strokeWidth="2"
-          />
-          <text x="160" y="72" textAnchor="middle" className="fill-current text-[11px] font-semibold">Service Task</text>
-          <text x="160" y="87" textAnchor="middle" className="fill-slate-500 text-[9px]">KYC & Credit</text>
-
-          <polygon
-            points="295,48 322,75 295,102 268,75"
-            className={isNodeActive(["gateway_amount"]) ? "fill-amber-500/25 stroke-amber-500" : "fill-slate-100 dark:fill-slate-900 stroke-slate-400"}
-            strokeWidth="2"
-          />
-          <text x="295" y="79" textAnchor="middle" className="fill-current text-[12px] font-bold">X</text>
-
-          <rect
-            x="355"
-            y="10"
-            width="120"
-            height="44"
-            rx="8"
-            className={isNodeActive(["manager_approval"]) ? "fill-amber-500/20 stroke-amber-500" : "fill-slate-100 dark:fill-slate-900 stroke-slate-400"}
-            strokeWidth="2"
-          />
-          <text x="415" y="29" textAnchor="middle" className="fill-current text-[10px] font-semibold">User Task (&gt;50k)</text>
-          <text x="415" y="43" textAnchor="middle" className="fill-slate-500 text-[9px]">Lead Approval</text>
-
-          <rect
-            x="355"
-            y="96"
-            width="120"
-            height="44"
-            rx="8"
-            className={isNodeActive(["auto_approve"]) ? "fill-emerald-500/20 stroke-emerald-500" : "fill-slate-100 dark:fill-slate-900 stroke-slate-400"}
-            strokeWidth="2"
-          />
-          <text x="415" y="115" textAnchor="middle" className="fill-current text-[10px] font-semibold">Auto Rule (≤50k)</text>
-          <text x="415" y="129" textAnchor="middle" className="fill-slate-500 text-[9px]">DMN Decision</text>
-
-          <rect
-            x="545"
-            y="50"
-            width="110"
-            height="50"
-            rx="8"
-            className={isNodeActive(["disburse_service"]) ? "fill-sky-500/20 stroke-sky-500" : "fill-slate-100 dark:fill-slate-900 stroke-slate-400"}
-            strokeWidth="2"
-          />
-          <text x="600" y="72" textAnchor="middle" className="fill-current text-[10px] font-semibold">External Worker</text>
-          <text x="600" y="87" textAnchor="middle" className="fill-slate-500 text-[9px]">disburse-funds</text>
-
-          <circle
-            cx="718"
-            cy="75"
-            r="18"
-            className={
-              currentStep === "end_approved"
-                ? "fill-emerald-500/25 stroke-emerald-500"
-                : currentStep === "end_rejected"
-                ? "fill-rose-500/25 stroke-rose-500"
-                : "fill-slate-100 dark:fill-slate-900 stroke-slate-400"
-            }
-            strokeWidth="3.5"
-          />
-          <text x="718" y="108" textAnchor="middle" className="fill-slate-500 text-[10px]">
-            {currentStep === "end_rejected" ? "Rejected" : "End"}
-          </text>
-        </svg>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-4">
-        <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-1.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Camunda Engine Audit & External Task Log
-          </div>
-          {auditLog.map((entry, idx) => (
-            <div key={idx} className="text-xs font-mono text-slate-600 dark:text-slate-300">
-              <span className="text-indigo-500">[{entry.time}]</span>{" "}
-              <strong>{entry.node}:</strong> {entry.event}
+      {showXml ? (
+        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 text-emerald-400 font-mono text-xs overflow-x-auto">
+          <pre>{bpmnXml}</pre>
+        </div>
+      ) : (
+        <div className="grid lg:grid-cols-12 gap-4">
+          {/* Left Drag-and-Drop BPMN Palette */}
+          <div className="lg:col-span-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              BPMN 2.0 Palette (Drag to Canvas)
             </div>
-          ))}
-        </div>
-
-        <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-            Generated BPMN 2.0 XML Definition
+            <div className="space-y-1.5">
+              {PALETTE_ITEMS.map((item) => (
+                <div
+                  key={item.type}
+                  draggable
+                  onDragStart={(e) => handlePaletteDragStart(e, item.type)}
+                  className="flex items-center justify-between p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 cursor-grab active:cursor-grabbing hover:border-indigo-500 transition"
+                >
+                  <div className="flex items-center gap-2">
+                    <GripVertical className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <div>
+                      <div className="text-xs font-semibold">{item.title}</div>
+                      <div className="text-[10px] text-slate-500">{item.subtitle}</div>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                    {item.badge}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
-          <pre className="text-[11px] font-mono overflow-x-auto text-slate-600 dark:text-slate-300 leading-relaxed">
-            {generatedBpmnXml}
-          </pre>
+
+          {/* Center Interactive Canvas */}
+          <div className="lg:col-span-6 space-y-2">
+            <div
+              ref={canvasRef}
+              onDragOver={handleCanvasDragOver}
+              onDrop={handleCanvasDrop}
+              onPointerMove={handleCanvasPointerMove}
+              onPointerUp={handleCanvasPointerUp}
+              onPointerLeave={handleCanvasPointerUp}
+              onClick={() => setConnectFromId(null)}
+              style={{
+                backgroundImage: "radial-gradient(circle, rgba(148,163,184,0.28) 1px, transparent 1px)",
+                backgroundSize: "18px 18px",
+              }}
+              className="relative h-[300px] w-full rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 overflow-hidden select-none"
+            >
+              {connectFromId && (
+                <div className="absolute top-2 left-2 z-20 px-2.5 py-1 rounded bg-amber-500 text-white text-[11px] font-medium shadow">
+                  Click any target node to connect from <strong>{connectFromId}</strong>...
+                </div>
+              )}
+
+              {/* SVG Sequence Flow Connectors */}
+              <svg className="absolute inset-0 w-full h-full pointer-events-none">
+                <defs>
+                  <marker id="bpmn-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#6366f1" />
+                  </marker>
+                </defs>
+                {edges.map((edge) => {
+                  const src = nodes.find((n) => n.id === edge.source);
+                  const tgt = nodes.find((n) => n.id === edge.target);
+                  if (!src || !tgt) return null;
+                  const midX = (src.x + tgt.x) / 2;
+                  const midY = (src.y + tgt.y) / 2;
+                  return (
+                    <g key={edge.id}>
+                      <line
+                        x1={src.x}
+                        y1={src.y}
+                        x2={tgt.x}
+                        y2={tgt.y}
+                        stroke="#6366f1"
+                        strokeWidth="2"
+                        markerEnd="url(#bpmn-arrow)"
+                      />
+                      {edge.condition && (
+                        <text
+                          x={midX}
+                          y={midY - 6}
+                          textAnchor="middle"
+                          className="fill-slate-500 dark:fill-slate-400 text-[9px] font-mono"
+                        >
+                          {edge.condition}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+
+              {/* Draggable BPMN Nodes */}
+              {nodes.map((node) => {
+                const isSelected = node.id === selectedNodeId;
+                const isSimActive = node.id === activeSimNodeId;
+                const ringClass = isSimActive
+                  ? "ring-4 ring-emerald-400 border-emerald-500 scale-105"
+                  : isSelected
+                  ? "ring-2 ring-indigo-500 border-indigo-500"
+                  : "border-slate-400 dark:border-slate-600";
+
+                return (
+                  <div
+                    key={node.id}
+                    onPointerDown={(e) => handleNodePointerDown(e, node)}
+                    style={{ left: node.x, top: node.y, transform: "translate(-50%, -50%)" }}
+                    className="absolute z-10 cursor-move flex flex-col items-center group"
+                  >
+                    {node.type === "startEvent" && (
+                      <div className={`w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950 border-2 flex items-center justify-center shadow-sm transition ${ringClass}`}>
+                        <div className="w-3 h-3 rounded-full bg-emerald-500" />
+                      </div>
+                    )}
+
+                    {node.type === "endEvent" && (
+                      <div className={`w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950 border-4 flex items-center justify-center shadow-sm transition ${ringClass}`}>
+                        <div className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                      </div>
+                    )}
+
+                    {node.type === "timerEvent" && (
+                      <div className={`w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-950 border-2 border-dashed flex items-center justify-center text-[10px] font-bold text-amber-600 shadow-sm transition ${ringClass}`}>
+                        ⏱
+                      </div>
+                    )}
+
+                    {node.type === "exclusiveGateway" && (
+                      <div className={`w-10 h-10 rotate-45 bg-amber-50 dark:bg-amber-950 border-2 flex items-center justify-center shadow-sm transition ${ringClass}`}>
+                        <span className="-rotate-45 font-extrabold text-xs text-amber-600">X</span>
+                      </div>
+                    )}
+
+                    {(node.type === "serviceTask" || node.type === "userTask") && (
+                      <div className={`px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border-2 shadow-sm min-w-[96px] text-center transition ${ringClass}`}>
+                        <div className="text-[9px] font-mono uppercase text-indigo-500">
+                          {node.type === "serviceTask" ? "⚙ Service" : "👤 User"}
+                        </div>
+                        <div className="text-[11px] font-semibold truncate max-w-[105px]">{node.label}</div>
+                      </div>
+                    )}
+
+                    <span className="mt-1 px-1.5 py-0.2 rounded bg-white/90 dark:bg-slate-900/90 text-[10px] font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                      {node.type === "serviceTask" || node.type === "userTask" ? node.id : node.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-[11px] text-slate-500">
+              Tip: Drag any element from the left palette onto the grid, drag existing nodes to rearrange, or select a node and click <strong>Connect Next</strong> to draw sequence flows.
+            </p>
+          </div>
+
+          {/* Right Camunda Properties Panel */}
+          <div className="lg:col-span-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-3">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Camunda Properties Panel
+            </div>
+
+            {selectedNode ? (
+              <div className="space-y-2.5 text-xs">
+                <div>
+                  <label className="block text-[11px] text-slate-500 mb-0.5">Element ID</label>
+                  <input
+                    value={selectedNode.id}
+                    disabled
+                    className="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 font-mono text-[11px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-500 mb-0.5">Step Label</label>
+                  <input
+                    value={selectedNode.label}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateSelectedNode({ label: e.target.value })}
+                    className="w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  />
+                </div>
+
+                {selectedNode.type === "serviceTask" && (
+                  <div>
+                    <label className="block text-[11px] text-slate-500 mb-0.5">camunda:topic (External Worker)</label>
+                    <input
+                      value={selectedNode.camundaTopic || ""}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        updateSelectedNode({ camundaTopic: e.target.value })
+                      }
+                      className="w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono"
+                    />
+                  </div>
+                )}
+
+                {selectedNode.type === "userTask" && (
+                  <div>
+                    <label className="block text-[11px] text-slate-500 mb-0.5">camunda:assignee</label>
+                    <input
+                      value={selectedNode.camundaAssignee || ""}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        updateSelectedNode({ camundaAssignee: e.target.value })
+                      }
+                      className="w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono"
+                    />
+                  </div>
+                )}
+
+                {selectedNode.type === "timerEvent" && (
+                  <div>
+                    <label className="block text-[11px] text-slate-500 mb-0.5">ISO-8601 Timer Duration</label>
+                    <input
+                      value={selectedNode.timerDuration || "PT24H"}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        updateSelectedNode({ timerDuration: e.target.value })
+                      }
+                      className="w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono"
+                    />
+                  </div>
+                )}
+
+                <div className="flex gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setConnectFromId(selectedNode.id);
+                    }}
+                    className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded bg-indigo-600 text-white hover:bg-indigo-500 font-medium"
+                  >
+                    <Link2 className="w-3.5 h-3.5" /> Connect Next
+                  </button>
+                  <button
+                    type="button"
+                    onClick={deleteSelectedNode}
+                    title="Delete element"
+                    className="p-1.5 rounded bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-400 border border-rose-200 dark:border-rose-800 hover:opacity-80"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">Click any node on the canvas to configure Camunda properties.</p>
+            )}
+          </div>
         </div>
+      )}
+
+      {/* Execution & Modeling Audit Log */}
+      <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-1">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          Camunda Engine & Modeler Event Stream
+        </div>
+        {simLogs.map((log, i) => (
+          <div key={i} className="text-xs font-mono text-slate-600 dark:text-slate-300">
+            • {log}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -702,7 +1071,7 @@ function CompoundTabContent({ value, children }: { value: string; children: Reac
 }
 
 /* =========================================================
-   INLINE SOCIAL SVGs (Avoids lucide-react brand icon issues)
+   INLINE SOCIAL SVGs
    ========================================================= */
 function GitHubIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -738,7 +1107,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
       <header className="sticky top-0 z-30 backdrop-blur bg-white/80 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 no-print">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
           <span className="font-bold tracking-tight text-indigo-600 dark:text-indigo-400">
             NSS<span className="text-slate-800 dark:text-slate-200">.dev</span>
           </span>
@@ -767,7 +1136,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-10 space-y-14">
+      <main className="max-w-6xl mx-auto px-4 py-10 space-y-14">
         <section className="space-y-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
             <Sparkles className="w-3.5 h-3.5" /> Open to Technical Lead & Senior Frontend Roles
@@ -837,7 +1206,7 @@ export default function App() {
                     : "border-slate-300 dark:border-slate-700"
                 }`}
               >
-                BPMN / Camunda
+                BPMN / Camunda Builder
               </button>
               <button
                 type="button"
@@ -889,13 +1258,13 @@ export default function App() {
           <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm">
             {activeDemo === "bpmn" && (
               <>
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">1. BPMN 2.0 & Camunda Workflow Orchestration Simulator</h3>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h3 className="font-semibold">1. Visual BPMN 2.0 / Camunda Custom Campaign Builder</h3>
                   <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400">
-                    External Task Pattern • XOR Gateway
+                    Drag & Drop Modeler • Dynamic BPMN XML • Token Simulator
                   </span>
                 </div>
-                <BpmnCamundaDemo />
+                <BpmnCampaignModelerDemo />
               </>
             )}
 
