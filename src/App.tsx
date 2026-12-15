@@ -42,7 +42,7 @@ const PROFILE = {
   tagline:
     "8+ years architecting scalable React, Next.js, and TypeScript web applications with high-performance UI systems, visual BPMN/Camunda workflow builders, and clean frontend architecture.",
   location: "Gurugram, Delhi-NCR, India",
-  phone: "+91 93194 21667",
+  phone: "+91 8700191667",
   email: "naveen1714@gmail.com",
   github: "https://github.com/naveen1714",
   linkedin: "https://linkedin.com/in/naveen-saini-dev",
